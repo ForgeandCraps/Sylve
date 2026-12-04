@@ -1,0 +1,11 @@
+const fs=require('fs');const vm=require('vm');const assert=require('assert');
+const code=fs.readFileSync('dist/app.js','utf8');const first=code.indexOf('function sourceLabel('),last=code.indexOf('function renderInspector()',first);assert(first>=0&&last>first);
+const context=vm.createContext({nodeName:n=>n.config?.name||n.id});vm.runInContext(code.slice(first,last),context);
+const graph={nodes:[{id:'one',config:{name:'Lectrice'},outputSlot:'lecture'},{id:'two',config:{name:'Critique'},outputSlot:'critique'}]};
+const original='Question : {{prompt}}\nLecture : {{slot:lecture}}\nAutre : {{slot:inconnu}}';
+const shown=context.showTemplate(original,graph);assert(shown.includes('⟦Votre message⟧')&&shown.includes('⟦Résultat de Lectrice⟧'));assert.strictEqual(context.readTemplate(shown,graph),original);
+const dupe={nodes:[{id:'a',config:{name:'Voix'},outputSlot:'a'},{id:'b',config:{name:'Voix'},outputSlot:'b'}]};const text='{{slot:a}} puis {{slot:b}}';assert.strictEqual(context.readTemplate(context.showTemplate(text,dupe),dupe),text);
+console.log('Instructions lisibles : aller-retour vérifié.');
+const optionsStart=code.indexOf('function modelOptions('),optionsEnd=code.indexOf('async function renderProviders()',optionsStart);assert(optionsStart>=0&&optionsEnd>optionsStart);
+const optCtx=vm.createContext({esc:s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))});vm.runInContext(code.slice(optionsStart,optionsEnd),optCtx);
+const preserved=optCtx.modelOptions(['autre'],'ancien-modele');assert(preserved.includes('value="ancien-modele" selected')&&preserved.includes('non répertorié'));assert(optCtx.modelOptions(['modele'],'modele').includes('value="modele" selected'));console.log('Modèle conservé si le catalogue change : OK');

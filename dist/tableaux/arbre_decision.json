@@ -1,0 +1,166 @@
+{
+  "schemaVersion": "1.1",
+  "id": "arbre_decision",
+  "name": "L’arbre des décisions",
+  "motif": "router",
+  "maxSteps": 16,
+  "slots": {
+    "route_choice": "alpha"
+  },
+  "nodes": [
+    {
+      "id": "start",
+      "category": "ncStart",
+      "meta": {}
+    },
+    {
+      "id": "route_decider",
+      "category": "ncRouter",
+      "reads": [
+        "route_choice"
+      ],
+      "routes": [
+        {
+          "whenSlot": "route_choice",
+          "equals": "alpha",
+          "target": "branch_alpha"
+        },
+        {
+          "whenSlot": "route_choice",
+          "equals": "beta",
+          "target": "branch_beta"
+        },
+        {
+          "whenSlot": "route_choice",
+          "equals": "gamma",
+          "target": "branch_gamma"
+        }
+      ],
+      "meta": {},
+      "config": {
+        "name": "Choisir une voie"
+      }
+    },
+    {
+      "id": "branch_alpha",
+      "category": "ncLlm",
+      "roleId": "architect",
+      "interlocutorId": "architect",
+      "promptTemplate": "Développe une piste concrète et ses premières étapes : {{prompt}}",
+      "outputSlot": "chosen",
+      "meta": {},
+      "config": {
+        "name": "Construire une piste"
+      }
+    },
+    {
+      "id": "branch_beta",
+      "category": "ncLlm",
+      "roleId": "developer",
+      "interlocutorId": "developer",
+      "promptTemplate": "Quels risques et questions ouvertes doivent être examinés : {{prompt}}",
+      "outputSlot": "chosen",
+      "meta": {},
+      "config": {
+        "name": "Examiner les risques"
+      }
+    },
+    {
+      "id": "branch_gamma",
+      "category": "ncLlm",
+      "roleId": "researcher",
+      "interlocutorId": "researcher",
+      "promptTemplate": "Quelles autres possibilités pourrait-on envisager : {{prompt}}",
+      "outputSlot": "chosen",
+      "config": {
+        "name": "Autres pistes"
+      },
+      "meta": {}
+    },
+    {
+      "id": "end",
+      "category": "ncEnd",
+      "meta": {}
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "from": "start",
+      "to": "route_decider",
+      "kind": "mkControl",
+      "semantics": "csDirect",
+      "meta": {}
+    },
+    {
+      "id": "e2",
+      "from": "route_decider",
+      "to": "branch_alpha",
+      "kind": "mkControl",
+      "semantics": "csDirect",
+      "slotId": "route_choice",
+      "meta": {}
+    },
+    {
+      "id": "e3",
+      "from": "route_decider",
+      "to": "branch_beta",
+      "kind": "mkControl",
+      "semantics": "csDirect",
+      "slotId": "route_choice",
+      "meta": {}
+    },
+    {
+      "id": "e4",
+      "from": "branch_alpha",
+      "to": "end",
+      "kind": "mkData",
+      "semantics": "csDirect",
+      "meta": {}
+    },
+    {
+      "id": "e5",
+      "from": "branch_beta",
+      "to": "end",
+      "kind": "mkData",
+      "semantics": "csDirect",
+      "meta": {}
+    },
+    {
+      "id": "eg1",
+      "from": "route_decider",
+      "to": "branch_gamma",
+      "kind": "mkControl",
+      "semantics": "csDirect",
+      "slotId": "route_choice",
+      "meta": {}
+    },
+    {
+      "id": "eg2",
+      "from": "branch_gamma",
+      "to": "end",
+      "kind": "mkData",
+      "semantics": "csDirect",
+      "meta": {}
+    }
+  ],
+  "meta": {
+    "nimgraphAtelier": {
+      "choiceSlot": "route_choice",
+      "choices": [
+        {
+          "value": "alpha",
+          "label": "Construire une piste"
+        },
+        {
+          "value": "beta",
+          "label": "Examiner les risques"
+        },
+        {
+          "value": "gamma",
+          "label": "Explorer les alternatives"
+        }
+      ]
+    }
+  }
+}

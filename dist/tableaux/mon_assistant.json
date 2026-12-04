@@ -1,0 +1,60 @@
+{
+  "schemaVersion": "1.1",
+  "id": "mon_assistant",
+  "name": "Mon assistant",
+  "maxSteps": 24,
+  "slots": {},
+  "nodes": [
+    {
+      "id": "start",
+      "category": "ncStart",
+      "config": {
+        "name": "Votre message"
+      },
+      "meta": {}
+    },
+    {
+      "id": "assistant",
+      "category": "ncLlm",
+      "interlocutorId": "assistant",
+      "promptTemplate": "{{prompt}}",
+      "systemPrompt": "Tu es un assistant attentif, utile et honnête. Réponds dans la langue de la personne.",
+      "outputSlot": "reponse",
+      "config": {
+        "name": "La voix de l’assistant"
+      },
+      "meta": {}
+    },
+    {
+      "id": "end",
+      "category": "ncEnd",
+      "config": {
+        "name": "Votre réponse"
+      },
+      "meta": {}
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "from": "start",
+      "to": "assistant",
+      "kind": "mkControl",
+      "semantics": "csDirect",
+      "meta": {}
+    },
+    {
+      "id": "e2",
+      "from": "assistant",
+      "to": "end",
+      "kind": "mkData",
+      "semantics": "csDirect",
+      "meta": {}
+    }
+  ],
+  "meta": {
+    "nimgraphAtelier": {
+      "answerSlot": "reponse"
+    }
+  }
+}

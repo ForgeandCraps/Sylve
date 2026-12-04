@@ -1,0 +1,310 @@
+name: CI Offline Qualification
+
+# Full offline CI is reserved for substantive code / workflow / test changes (C3.3).
+# Documentation-only and package-metadata pushes MUST NOT start this suite (SI-23).
+# SI-38: owner-required CI green before tagging v0.2.2 (overrides docs-only skip for that release).
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - '**.md'
+      - 'docs/**'
+      - 'CHANGELOG.md'
+      - 'LICENSE'
+      - '.gitignore'
+      - 'nimgraph.nimble'
+  pull_request:
+    branches: [main]
+    paths-ignore:
+      - '**.md'
+      - 'docs/**'
+      - 'CHANGELOG.md'
+      - 'LICENSE'
+      - '.gitignore'
+      - 'nimgraph.nimble'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  rules:
+    name: static-rules
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Run static blocking rules, AC3.2, and AC3.3 negative self-test
+        run: |
+          python3 tests/ci/check_rules.py
+          python3 tests/ci/check_rules.py --self-test
+
+  build:
+    name: build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Nim >= 2.4.0
+        uses: jiro4989/setup-nim-action@v1
+        with:
+          nim-version: '2.4.2'
+
+      - name: Verify Nim version >= 2.4.0
+        run: |
+          nim --version
+          python3 -c '
+          import re, subprocess, sys
+          out = subprocess.check_output(["nim", "--version"], text=True)
+          m = re.search(r"Version\s+(\d+)\.(\d+)\.(\d+)", out)
+          assert m, f"Cannot parse nim version: {out}"
+          ver = tuple(int(x) for x in m.groups())
+          assert ver >= (2, 4, 0), f"Nim >= 2.4.0 required, got {ver}"
+          print("Nim version OK:", ver)
+          '
+
+      - name: Build binaries with zero Nim warnings
+        run: |
+          nimble build -y --offline 2>&1 | tee build.log
+          if grep -E "Warning:" build.log; then
+            echo "ERROR: Nim compiler warnings detected"
+            exit 1
+          fi
+          rm -f build.log
+
+      - name: Upload orch binaries
+        uses: actions/upload-artifact@v4
+        with:
+          name: orch-binaries
+          path: bin/
+          retention-days: 1
+
+  core:
+    name: core-standalone
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Nim >= 2.4.0
+        uses: jiro4989/setup-nim-action@v1
+        with:
+          nim-version: '2.4.2'
+
+      - name: Run standalone core tests (threads on and off)
+        run: |
+          nim c -f -r --threads:on --path:src/core tests/test_core_standalone.nim 2>&1 | tee core_on.log
+          ! grep -E "Warning:" core_on.log
+          nim c -f -r --threads:off --path:src/core tests/test_core_standalone.nim 2>&1 | tee core_off.log
+          ! grep -E "Warning:" core_off.log
+          rm -f core_on.log core_off.log
+
+  nimagent:
+    name: nimagent-adapters
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Nim >= 2.4.0
+        uses: jiro4989/setup-nim-action@v1
+        with:
+          nim-version: '2.4.2'
+
+      - name: Run optional nimagent adapter suite (-d:nimgraphNimagent)
+        run: |
+          nim c -f -r -d:nimgraphNimagent --path:src tests/test_nimagent_adapters.nim 2>&1 | tee nimagent_unit.log
+          ! grep -E "Warning:" nimagent_unit.log
+          rm -f nimagent_unit.log
+
+  unit:
+    name: nimble-test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Nim >= 2.4.0
+        uses: jiro4989/setup-nim-action@v1
+        with:
+          nim-version: '2.4.2'
+
+      - name: Run unit and integration suites
+        run: nimble test --offline
+
+  e2e-tier1:
+    name: e2e-tier-1
+    needs: [build]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Nim >= 2.4.0
+        uses: jiro4989/setup-nim-action@v1
+        with:
+          nim-version: '2.4.2'
+
+      - name: Download orch binaries
+        uses: actions/download-artifact@v4
+        with:
+          name: orch-binaries
+          path: bin/
+
+      - name: Run offline E2E tier 1
+        run: |
+          chmod +x bin/orch bin/nimgraph
+          python3 tests/e2e/run_e2e.py --bin bin/orch --tier 1
+
+  e2e-tier2:
+    name: e2e-tier-2
+    needs: [build]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Nim >= 2.4.0
+        uses: jiro4989/setup-nim-action@v1
+        with:
+          nim-version: '2.4.2'
+
+      - name: Download orch binaries
+        uses: actions/download-artifact@v4
+        with:
+          name: orch-binaries
+          path: bin/
+
+      - name: Run offline E2E tier 2
+        run: |
+          chmod +x bin/orch bin/nimgraph
+          python3 tests/e2e/run_e2e.py --bin bin/orch --tier 2
+
+  e2e-tier3:
+    name: e2e-tier-3
+    needs: [build]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Nim >= 2.4.0
+        uses: jiro4989/setup-nim-action@v1
+        with:
+          nim-version: '2.4.2'
+
+      - name: Download orch binaries
+        uses: actions/download-artifact@v4
+        with:
+          name: orch-binaries
+          path: bin/
+
+      - name: Run offline E2E tier 3
+        run: |
+          chmod +x bin/orch bin/nimgraph
+          python3 tests/e2e/run_e2e.py --bin bin/orch --tier 3
+
+  e2e-tier4:
+    name: e2e-tier-4
+    needs: [build]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Nim >= 2.4.0
+        uses: jiro4989/setup-nim-action@v1
+        with:
+          nim-version: '2.4.2'
+
+      - name: Download orch binaries
+        uses: actions/download-artifact@v4
+        with:
+          name: orch-binaries
+          path: bin/
+
+      - name: Run offline E2E tier 4
+        run: |
+          chmod +x bin/orch bin/nimgraph
+          python3 tests/e2e/run_e2e.py --bin bin/orch --tier 4
+
+  replay:
+    name: replay-deterministic
+    needs: [build]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Download orch binaries
+        uses: actions/download-artifact@v4
+        with:
+          name: orch-binaries
+          path: bin/
+
+      - name: Verify example validation and deterministic replay (C3.3, R28)
+        run: |
+          set -euo pipefail
+          chmod +x bin/orch bin/nimgraph
+          for g in examples/*.json examples/spec/*.json; do
+            ./bin/orch validate "$g" --roles roles >/dev/null
+          done
+          for t in examples/spec/results/traces/*.json; do
+            ./bin/orch replay "$t" --no-color --json >/dev/null
+          done
+          tmp_dir="$(mktemp -d)"
+          trap 'rm -rf "$tmp_dir"' EXIT
+          ./bin/orch run examples/spec/01_sequential.json --roles roles --mode mock --no-color --trace "$tmp_dir/t1.json" >"$tmp_dir/out1.txt"
+          ./bin/orch run examples/spec/01_sequential.json --roles roles --mode mock --no-color --trace "$tmp_dir/t2.json" >"$tmp_dir/out2.txt"
+          cmp -s "$tmp_dir/t1.json" "$tmp_dir/t2.json"
+          ./bin/orch replay "$tmp_dir/t1.json" --no-color >"$tmp_dir/rep1.txt"
+          cmp -s "$tmp_dir/out1.txt" "$tmp_dir/rep1.txt"
+
+  interop-consumer:
+    name: interop-consumer
+    needs: [build]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Download orch binaries
+        uses: actions/download-artifact@v4
+        with:
+          name: orch-binaries
+          path: bin/
+
+      - name: Naive consumer fixtures + mock-run artifacts (C2, C4, C6, SI-12, SI-19, SI-22)
+        run: |
+          set -euo pipefail
+          chmod +x bin/orch bin/nimgraph
+          python3 tests/ci/consumer_conformance.py
+          art="$(mktemp -d)"
+          mkdir -p "$art/store"
+          ./bin/orch run examples/spec/01_sequential.json --roles roles --mode mock --no-color \
+            --store-dir "$art/store" \
+            --checkpoint "$art/checkpoint.json" \
+            --events-out "$art/events.ndjson" \
+            --trace "$art/trace.json" >/dev/null
+          python3 tests/ci/consumer_conformance.py --artifacts "$art"
+
+  offline-ci:
+    name: offline-ci
+    needs:
+      - rules
+      - build
+      - core
+      - nimagent
+      - unit
+      - e2e-tier1
+      - e2e-tier2
+      - e2e-tier3
+      - e2e-tier4
+      - replay
+      - interop-consumer
+    runs-on: ubuntu-latest
+    steps:
+      - name: Confirm split CI coverage (C3.3)
+        run: echo "All parallel CI jobs passed (rules, build, core, nimagent, nimble test, e2e tiers 1-4, replay, interop-consumer)."

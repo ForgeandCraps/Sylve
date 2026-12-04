@@ -1,0 +1,82 @@
+{
+  "schemaVersion": "1.0",
+  "id": "atelier_synthese",
+  "name": "Atelier de synthèse",
+  "motif": "sequential",
+  "maxSteps": 16,
+  "slots": {},
+  "nodes": [
+    {
+      "id": "start",
+      "category": "ncStart",
+      "meta": {}
+    },
+    {
+      "id": "step_a",
+      "category": "ncLlm",
+      "interlocutorId": "architect",
+      "promptTemplate": "Extrais les faits et les points à éclaircir : {{prompt}}",
+      "outputSlot": "slot_a",
+      "meta": {},
+      "systemPrompt": "Tu extrais fidèlement les faits et les incertitudes du texte fourni, sans inventer de sources."
+    },
+    {
+      "id": "step_b",
+      "category": "ncLlm",
+      "interlocutorId": "developer",
+      "promptTemplate": "Rédige une synthèse structurée de ces éléments : {{slot:slot_a}}",
+      "outputSlot": "slot_b",
+      "meta": {},
+      "systemPrompt": "Tu construis une synthèse claire à partir de la matière fournie, en conservant les incertitudes."
+    },
+    {
+      "id": "step_c",
+      "category": "ncLlm",
+      "interlocutorId": "reviewer",
+      "promptTemplate": "Relis cette synthèse et identifie ses limites : {{slot:slot_b}}",
+      "outputSlot": "slot_c",
+      "meta": {},
+      "systemPrompt": "Tu contrôles la fidélité des synthèses et signales ce qui ne peut pas être vérifié."
+    },
+    {
+      "id": "end",
+      "category": "ncEnd",
+      "meta": {}
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "from": "start",
+      "to": "step_a",
+      "kind": "mkControl",
+      "semantics": "csDirect",
+      "meta": {}
+    },
+    {
+      "id": "e2",
+      "from": "step_a",
+      "to": "step_b",
+      "kind": "mkData",
+      "semantics": "csDirect",
+      "meta": {}
+    },
+    {
+      "id": "e3",
+      "from": "step_b",
+      "to": "step_c",
+      "kind": "mkData",
+      "semantics": "csDirect",
+      "meta": {}
+    },
+    {
+      "id": "e4",
+      "from": "step_c",
+      "to": "end",
+      "kind": "mkControl",
+      "semantics": "csDirect",
+      "meta": {}
+    }
+  ],
+  "meta": {}
+}

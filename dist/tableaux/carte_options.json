@@ -1,0 +1,138 @@
+{
+  "schemaVersion": "1.0",
+  "id": "carte_options",
+  "name": "Carte des options",
+  "motif": "concurrentPanel",
+  "maxSteps": 24,
+  "slots": {},
+  "nodes": [
+    {
+      "id": "start",
+      "category": "ncStart",
+      "meta": {}
+    },
+    {
+      "id": "panel_arch",
+      "category": "ncLlm",
+      "interlocutorId": "architect",
+      "promptTemplate": "Quelles options sont ouvertes par cette situation ? {{prompt}}",
+      "outputSlot": "panel_arch",
+      "meta": {},
+      "systemPrompt": "Tu explores les possibilités concrètes et leurs conditions de mise en œuvre."
+    },
+    {
+      "id": "panel_rev",
+      "category": "ncLlm",
+      "interlocutorId": "reviewer",
+      "promptTemplate": "Quels risques et incertitudes faut-il examiner ? {{prompt}}",
+      "outputSlot": "panel_rev",
+      "meta": {},
+      "systemPrompt": "Tu identifies les risques et les inconnues sans les présenter comme des faits."
+    },
+    {
+      "id": "panel_sql",
+      "category": "ncLlm",
+      "interlocutorId": "sql_auditor",
+      "promptTemplate": "Quelles ressources et contraintes faut-il considérer ? {{prompt}}",
+      "outputSlot": "panel_sql",
+      "meta": {},
+      "systemPrompt": "Tu examines les ressources, dépendances et contraintes concrètes."
+    },
+    {
+      "id": "panel_merge",
+      "category": "ncMerge",
+      "reads": [
+        "panel_arch",
+        "panel_rev",
+        "panel_sql"
+      ],
+      "writes": [
+        "panel_merged"
+      ],
+      "outputSlot": "panel_merged",
+      "mergeMode": "object",
+      "meta": {}
+    },
+    {
+      "id": "panel_synth",
+      "category": "ncLlm",
+      "interlocutorId": "moderator",
+      "promptTemplate": "Construis une carte des options et des questions ouvertes : {{slot:panel_merged}}",
+      "outputSlot": "consensus",
+      "meta": {},
+      "systemPrompt": "Tu compares les points de vue sans forcer un consensus."
+    },
+    {
+      "id": "end",
+      "category": "ncEnd",
+      "meta": {}
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "from": "start",
+      "to": "panel_arch",
+      "kind": "mkControl",
+      "semantics": "csBroadcast",
+      "meta": {}
+    },
+    {
+      "id": "e2",
+      "from": "start",
+      "to": "panel_rev",
+      "kind": "mkControl",
+      "semantics": "csBroadcast",
+      "meta": {}
+    },
+    {
+      "id": "e3",
+      "from": "start",
+      "to": "panel_sql",
+      "kind": "mkControl",
+      "semantics": "csBroadcast",
+      "meta": {}
+    },
+    {
+      "id": "e4",
+      "from": "panel_arch",
+      "to": "panel_merge",
+      "kind": "mkData",
+      "semantics": "csBarrier",
+      "meta": {}
+    },
+    {
+      "id": "e5",
+      "from": "panel_rev",
+      "to": "panel_merge",
+      "kind": "mkData",
+      "semantics": "csBarrier",
+      "meta": {}
+    },
+    {
+      "id": "e6",
+      "from": "panel_sql",
+      "to": "panel_merge",
+      "kind": "mkData",
+      "semantics": "csBarrier",
+      "meta": {}
+    },
+    {
+      "id": "e7",
+      "from": "panel_merge",
+      "to": "panel_synth",
+      "kind": "mkData",
+      "semantics": "csDirect",
+      "meta": {}
+    },
+    {
+      "id": "e8",
+      "from": "panel_synth",
+      "to": "end",
+      "kind": "mkControl",
+      "semantics": "csDirect",
+      "meta": {}
+    }
+  ],
+  "meta": {}
+}

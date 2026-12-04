@@ -1,0 +1,542 @@
+{
+  "schemaVersion": "1.1",
+  "id": "conseil_des_voix",
+  "name": "Le conseil des voix",
+  "motif": "concurrentPanel",
+  "maxSteps": 32,
+  "slots": {
+    "panel_arch": null,
+    "panel_rev": null,
+    "panel_sql": null,
+    "panel_merged": null,
+    "consensus": null,
+    "sujet": "Imaginer une ville plus douce"
+  },
+  "nodes": [
+    {
+      "id": "start",
+      "category": "ncStart",
+      "meta": {}
+    },
+    {
+      "id": "panel_arch",
+      "category": "ncSubgraph",
+      "reads": [
+        "sujet"
+      ],
+      "writes": [
+        "panel_arch"
+      ],
+      "config": {
+        "name": "PROPOSITIONS",
+        "subgraphId": "ch_panel_arch",
+        "reads": [
+          "sujet"
+        ],
+        "writes": [
+          "panel_arch"
+        ],
+        "joinPolicy": "all_required",
+        "allowBudgetOverrun": false,
+        "graph": {
+          "schemaVersion": "1.1",
+          "id": "ch_panel_arch",
+          "name": "Propositions",
+          "maxSteps": 16,
+          "slots": {
+            "sujet": "",
+            "piste_a": "",
+            "piste_b": "",
+            "panel_arch": null
+          },
+          "nodes": [
+            {
+              "id": "debut",
+              "category": "ncStart",
+              "meta": {}
+            },
+            {
+              "id": "voix_1",
+              "category": "ncLlm",
+              "roleId": "architect",
+              "interlocutorId": "architect",
+              "promptTemplate": "Sur {{slot:sujet}}, avance une piste sous ton angle.",
+              "reads": [
+                "sujet"
+              ],
+              "writes": [
+                "piste_a"
+              ],
+              "outputSlot": "piste_a",
+              "config": {
+                "name": "Le visionnaire"
+              },
+              "meta": {}
+            },
+            {
+              "id": "voix_2",
+              "category": "ncLlm",
+              "roleId": "developer",
+              "interlocutorId": "developer",
+              "promptTemplate": "Ajoute ton regard à cette piste : {{slot:piste_a}}",
+              "reads": [
+                "piste_a"
+              ],
+              "writes": [
+                "piste_b"
+              ],
+              "outputSlot": "piste_b",
+              "config": {
+                "name": "Le bâtisseur"
+              },
+              "meta": {}
+            },
+            {
+              "id": "voix_3",
+              "category": "ncLlm",
+              "roleId": "researcher",
+              "interlocutorId": "researcher",
+              "promptTemplate": "Formule la contribution de ta chambre à partir de : {{slot:piste_b}}",
+              "reads": [
+                "piste_b"
+              ],
+              "writes": [
+                "panel_arch"
+              ],
+              "outputSlot": "panel_arch",
+              "config": {
+                "name": "Le curieux"
+              },
+              "meta": {}
+            },
+            {
+              "id": "sortie",
+              "category": "ncEnd",
+              "meta": {}
+            }
+          ],
+          "edges": [
+            {
+              "id": "ce0",
+              "from": "debut",
+              "to": "voix_1",
+              "kind": "mkControl",
+              "semantics": "csDirect",
+              "meta": {}
+            },
+            {
+              "id": "ce1",
+              "from": "voix_1",
+              "to": "voix_2",
+              "kind": "mkData",
+              "semantics": "csDirect",
+              "meta": {}
+            },
+            {
+              "id": "ce2",
+              "from": "voix_2",
+              "to": "voix_3",
+              "kind": "mkData",
+              "semantics": "csDirect",
+              "meta": {}
+            },
+            {
+              "id": "ce3",
+              "from": "voix_3",
+              "to": "sortie",
+              "kind": "mkData",
+              "semantics": "csDirect",
+              "meta": {}
+            }
+          ],
+          "meta": {}
+        }
+      },
+      "meta": {
+        "nimgraphAtelier": {
+          "icon": "✥"
+        }
+      }
+    },
+    {
+      "id": "panel_rev",
+      "category": "ncSubgraph",
+      "reads": [
+        "sujet"
+      ],
+      "writes": [
+        "panel_rev"
+      ],
+      "config": {
+        "name": "CONTRADICTION",
+        "subgraphId": "ch_panel_rev",
+        "reads": [
+          "sujet"
+        ],
+        "writes": [
+          "panel_rev"
+        ],
+        "joinPolicy": "all_required",
+        "allowBudgetOverrun": false,
+        "graph": {
+          "schemaVersion": "1.1",
+          "id": "ch_panel_rev",
+          "name": "Contradiction",
+          "maxSteps": 16,
+          "slots": {
+            "sujet": "",
+            "piste_a": "",
+            "piste_b": "",
+            "panel_rev": null
+          },
+          "nodes": [
+            {
+              "id": "debut",
+              "category": "ncStart",
+              "meta": {}
+            },
+            {
+              "id": "voix_1",
+              "category": "ncLlm",
+              "roleId": "reviewer",
+              "interlocutorId": "reviewer",
+              "promptTemplate": "Sur {{slot:sujet}}, avance une piste sous ton angle.",
+              "reads": [
+                "sujet"
+              ],
+              "writes": [
+                "piste_a"
+              ],
+              "outputSlot": "piste_a",
+              "config": {
+                "name": "Le critique"
+              },
+              "meta": {}
+            },
+            {
+              "id": "voix_2",
+              "category": "ncLlm",
+              "roleId": "architect",
+              "interlocutorId": "architect",
+              "promptTemplate": "Ajoute ton regard à cette piste : {{slot:piste_a}}",
+              "reads": [
+                "piste_a"
+              ],
+              "writes": [
+                "piste_b"
+              ],
+              "outputSlot": "piste_b",
+              "config": {
+                "name": "Le sceptique"
+              },
+              "meta": {}
+            },
+            {
+              "id": "voix_3",
+              "category": "ncLlm",
+              "roleId": "researcher",
+              "interlocutorId": "researcher",
+              "promptTemplate": "Formule la contribution de ta chambre à partir de : {{slot:piste_b}}",
+              "reads": [
+                "piste_b"
+              ],
+              "writes": [
+                "panel_rev"
+              ],
+              "outputSlot": "panel_rev",
+              "config": {
+                "name": "Le vérificateur"
+              },
+              "meta": {}
+            },
+            {
+              "id": "sortie",
+              "category": "ncEnd",
+              "meta": {}
+            }
+          ],
+          "edges": [
+            {
+              "id": "ce0",
+              "from": "debut",
+              "to": "voix_1",
+              "kind": "mkControl",
+              "semantics": "csDirect",
+              "meta": {}
+            },
+            {
+              "id": "ce1",
+              "from": "voix_1",
+              "to": "voix_2",
+              "kind": "mkData",
+              "semantics": "csDirect",
+              "meta": {}
+            },
+            {
+              "id": "ce2",
+              "from": "voix_2",
+              "to": "voix_3",
+              "kind": "mkData",
+              "semantics": "csDirect",
+              "meta": {}
+            },
+            {
+              "id": "ce3",
+              "from": "voix_3",
+              "to": "sortie",
+              "kind": "mkData",
+              "semantics": "csDirect",
+              "meta": {}
+            }
+          ],
+          "meta": {}
+        }
+      },
+      "meta": {
+        "nimgraphAtelier": {
+          "icon": "✥"
+        }
+      }
+    },
+    {
+      "id": "panel_sql",
+      "category": "ncSubgraph",
+      "reads": [
+        "sujet"
+      ],
+      "writes": [
+        "panel_sql"
+      ],
+      "config": {
+        "name": "PERSPECTIVES",
+        "subgraphId": "ch_panel_sql",
+        "reads": [
+          "sujet"
+        ],
+        "writes": [
+          "panel_sql"
+        ],
+        "joinPolicy": "all_required",
+        "allowBudgetOverrun": false,
+        "graph": {
+          "schemaVersion": "1.1",
+          "id": "ch_panel_sql",
+          "name": "Perspectives",
+          "maxSteps": 16,
+          "slots": {
+            "sujet": "",
+            "piste_a": "",
+            "piste_b": "",
+            "panel_sql": null
+          },
+          "nodes": [
+            {
+              "id": "debut",
+              "category": "ncStart",
+              "meta": {}
+            },
+            {
+              "id": "voix_1",
+              "category": "ncLlm",
+              "roleId": "researcher",
+              "interlocutorId": "researcher",
+              "promptTemplate": "Sur {{slot:sujet}}, avance une piste sous ton angle.",
+              "reads": [
+                "sujet"
+              ],
+              "writes": [
+                "piste_a"
+              ],
+              "outputSlot": "piste_a",
+              "config": {
+                "name": "Le témoin"
+              },
+              "meta": {}
+            },
+            {
+              "id": "voix_2",
+              "category": "ncLlm",
+              "roleId": "architect",
+              "interlocutorId": "architect",
+              "promptTemplate": "Ajoute ton regard à cette piste : {{slot:piste_a}}",
+              "reads": [
+                "piste_a"
+              ],
+              "writes": [
+                "piste_b"
+              ],
+              "outputSlot": "piste_b",
+              "config": {
+                "name": "Le stratège"
+              },
+              "meta": {}
+            },
+            {
+              "id": "voix_3",
+              "category": "ncLlm",
+              "roleId": "reviewer",
+              "interlocutorId": "reviewer",
+              "promptTemplate": "Formule la contribution de ta chambre à partir de : {{slot:piste_b}}",
+              "reads": [
+                "piste_b"
+              ],
+              "writes": [
+                "panel_sql"
+              ],
+              "outputSlot": "panel_sql",
+              "config": {
+                "name": "Le passeur"
+              },
+              "meta": {}
+            },
+            {
+              "id": "sortie",
+              "category": "ncEnd",
+              "meta": {}
+            }
+          ],
+          "edges": [
+            {
+              "id": "ce0",
+              "from": "debut",
+              "to": "voix_1",
+              "kind": "mkControl",
+              "semantics": "csDirect",
+              "meta": {}
+            },
+            {
+              "id": "ce1",
+              "from": "voix_1",
+              "to": "voix_2",
+              "kind": "mkData",
+              "semantics": "csDirect",
+              "meta": {}
+            },
+            {
+              "id": "ce2",
+              "from": "voix_2",
+              "to": "voix_3",
+              "kind": "mkData",
+              "semantics": "csDirect",
+              "meta": {}
+            },
+            {
+              "id": "ce3",
+              "from": "voix_3",
+              "to": "sortie",
+              "kind": "mkData",
+              "semantics": "csDirect",
+              "meta": {}
+            }
+          ],
+          "meta": {}
+        }
+      },
+      "meta": {
+        "nimgraphAtelier": {
+          "icon": "✥"
+        }
+      }
+    },
+    {
+      "id": "panel_merge",
+      "category": "ncMerge",
+      "reads": [
+        "panel_arch",
+        "panel_rev",
+        "panel_sql"
+      ],
+      "writes": [
+        "panel_merged"
+      ],
+      "outputSlot": "panel_merged",
+      "mergeMode": "object",
+      "meta": {}
+    },
+    {
+      "id": "panel_synth",
+      "category": "ncLlm",
+      "interlocutorId": "moderator",
+      "promptTemplate": "Construis une carte des options et des questions ouvertes : {{slot:panel_merged}}",
+      "outputSlot": "consensus",
+      "meta": {},
+      "systemPrompt": "Tu compares les points de vue sans forcer un consensus."
+    },
+    {
+      "id": "end",
+      "category": "ncEnd",
+      "meta": {}
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "from": "start",
+      "to": "panel_arch",
+      "kind": "mkControl",
+      "semantics": "csBroadcast",
+      "meta": {}
+    },
+    {
+      "id": "e2",
+      "from": "start",
+      "to": "panel_rev",
+      "kind": "mkControl",
+      "semantics": "csBroadcast",
+      "meta": {}
+    },
+    {
+      "id": "e3",
+      "from": "start",
+      "to": "panel_sql",
+      "kind": "mkControl",
+      "semantics": "csBroadcast",
+      "meta": {}
+    },
+    {
+      "id": "e4",
+      "from": "panel_arch",
+      "to": "panel_merge",
+      "kind": "mkData",
+      "semantics": "csBarrier",
+      "meta": {}
+    },
+    {
+      "id": "e5",
+      "from": "panel_rev",
+      "to": "panel_merge",
+      "kind": "mkData",
+      "semantics": "csBarrier",
+      "meta": {}
+    },
+    {
+      "id": "e6",
+      "from": "panel_sql",
+      "to": "panel_merge",
+      "kind": "mkData",
+      "semantics": "csBarrier",
+      "meta": {}
+    },
+    {
+      "id": "e7",
+      "from": "panel_merge",
+      "to": "panel_synth",
+      "kind": "mkData",
+      "semantics": "csDirect",
+      "meta": {}
+    },
+    {
+      "id": "e8",
+      "from": "panel_synth",
+      "to": "end",
+      "kind": "mkControl",
+      "semantics": "csDirect",
+      "meta": {}
+    }
+  ],
+  "meta": {
+    "nimgraphAtelier": {
+      "promptSlot": "sujet"
+    }
+  }
+}

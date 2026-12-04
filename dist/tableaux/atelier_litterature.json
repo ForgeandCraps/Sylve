@@ -1,0 +1,138 @@
+{
+  "schemaVersion": "1.0",
+  "id": "atelier_litterature",
+  "name": "La chambre des récits",
+  "motif": "critiqueLoop",
+  "maxSteps": 24,
+  "slots": {
+    "critique": "",
+    "iteration": 0,
+    "approved": false
+  },
+  "nodes": [
+    {
+      "id": "start",
+      "category": "ncStart",
+      "meta": {}
+    },
+    {
+      "id": "producer",
+      "category": "ncLlm",
+      "interlocutorId": "developer",
+      "reads": [
+        "prompt",
+        "critique"
+      ],
+      "writes": [
+        "draft"
+      ],
+      "promptTemplate": "Écris ou retravaille ce récit : {{prompt}}. Tiens compte de cette lecture : {{slot:critique}}",
+      "outputSlot": "draft",
+      "meta": {},
+      "systemPrompt": "Tu écris avec sensibilité et précision en respectant les désirs littéraires de la personne.",
+      "config": {
+        "name": "La plume"
+      }
+    },
+    {
+      "id": "critic",
+      "category": "ncLlm",
+      "interlocutorId": "reviewer",
+      "reads": [
+        "draft",
+        "iteration"
+      ],
+      "writes": [
+        "critique",
+        "iteration",
+        "approved"
+      ],
+      "promptTemplate": "Lis ce texte et suggère des améliorations concrètes de rythme, d’images et de cohérence : {{slot:draft}}",
+      "outputSlot": "critique",
+      "iterationSlot": "iteration",
+      "approvedSlot": "approved",
+      "maxIterations": 2,
+      "approveOnIteration": 2,
+      "meta": {},
+      "systemPrompt": "Tu fais une critique constructive du texte ; distingue les problèmes certains des suggestions.",
+      "config": {
+        "name": "La lectrice"
+      }
+    },
+    {
+      "id": "loop_gate",
+      "category": "ncRouter",
+      "reads": [
+        "approved"
+      ],
+      "routes": [
+        {
+          "whenSlot": "approved",
+          "equals": true,
+          "target": "end"
+        },
+        {
+          "whenSlot": "approved",
+          "equals": false,
+          "target": "producer"
+        }
+      ],
+      "meta": {},
+      "config": {
+        "name": "Nouveau passage ?"
+      }
+    },
+    {
+      "id": "end",
+      "category": "ncEnd",
+      "meta": {}
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "from": "start",
+      "to": "producer",
+      "kind": "mkControl",
+      "semantics": "csDirect",
+      "meta": {}
+    },
+    {
+      "id": "e2",
+      "from": "producer",
+      "to": "critic",
+      "kind": "mkData",
+      "semantics": "csDirect",
+      "meta": {}
+    },
+    {
+      "id": "e3",
+      "from": "critic",
+      "to": "loop_gate",
+      "kind": "mkData",
+      "semantics": "csDirect",
+      "meta": {}
+    },
+    {
+      "id": "e4",
+      "from": "loop_gate",
+      "to": "producer",
+      "kind": "mkControl",
+      "semantics": "csDirect",
+      "slotId": "approved",
+      "meta": {
+        "loopBack": true
+      }
+    },
+    {
+      "id": "e5",
+      "from": "loop_gate",
+      "to": "end",
+      "kind": "mkControl",
+      "semantics": "csDirect",
+      "slotId": "approved",
+      "meta": {}
+    }
+  ],
+  "meta": {}
+}

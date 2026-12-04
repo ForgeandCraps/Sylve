@@ -1,0 +1,17 @@
+'use strict';
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const vm=require('node:vm');
+const code=fs.readFileSync('dist/designer.js','utf8').split('const priorInspector=')[0];
+const state={path:[],graph:null};
+const ctx={state,edgeFrom:e=>e.from??e.fromNode,edgeTo:e=>e.to??e.toNode,childOf:n=>n.child||null,console};
+vm.createContext(ctx);vm.runInContext(code,ctx);
+const graph={nodes:[{id:'a',outputSlot:'ancien',config:{outputSlot:'vrai'}},{id:'b',promptTemplate:'{{slot:vrai}} {{slot:manquant}}'}],edges:[{from:'a',to:'b'}],slots:{vrai:''}};state.graph=graph;
+assert.equal(ctx.variableCatalog(graph).has('ancien'),false);
+assert.equal(ctx.variableCatalog(graph).has('prompt'),true);
+assert.equal(ctx.collectUnknownVariables(graph)[0].slot,'manquant');
+ctx.declareVariable(graph,'manquant');assert.equal(ctx.collectUnknownVariables(graph).length,0);
+assert.equal(ctx.pathExists(graph,'a','b'),true);assert.equal(ctx.pathExists(graph,'b','a'),false);
+assert.equal(ctx.variableNameValid('nom_valide'),true);assert.equal(ctx.variableNameValid('bad}'),false);
+state.path=['sub'];let child={nodes:[],slots:[]};ctx.declareVariable(child,'autre');ctx.declareVariable(child,'autre');assert.equal(child.slots.length,1);assert.equal(child.slots[0].id,'autre');
+console.log('Variables et références du constructeur : OK');

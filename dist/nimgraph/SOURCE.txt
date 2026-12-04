@@ -1,0 +1,6 @@
+Nimgraph — binaire expérimental Linux x86_64
+Code source : https://github.com/ThomasValbret/nimgraph/pull/25
+Révision : 27798b8eb6d589df59d07e8ad5a927fa52b88b4e
+Compilé avec Nim 2.4.2, options release, threads et SSL.
+Licence : MIT (voir LICENSE).
+Le routage multi-fournisseurs a été testé avec des services HTTP factices, sans clés réelles.
