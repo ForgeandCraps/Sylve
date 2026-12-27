@@ -1,4 +1,8 @@
+<img src="https://raw.githubusercontent.com/ThomasValbret/ThomasValbret/4230ac3aebfb220a2c186a7b709fa870a9024b19/images/Sylve.webp" width="100%" alt="Un arbre dont les branches forment un graphe">
+
 # Sylve — l’atelier des voix
+
+[Démarrage](#démarrer-sous-linux-ou-chromeos-linux) · [Contenu](#contenu) · [Limites](#limites-actuelles)
 
 Sylve est une interface locale de composition et d’exécution de graphes Nimgraph, avec assistant, conversation, tableaux et outils documentaires. Le présent dépôt réunit l’atelier et une copie du moteur utilisé par le projet.
 
